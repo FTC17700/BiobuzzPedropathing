@@ -21,7 +21,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 @Autonomous(name = "Biobuzz Autonomous Prototype", group = "test")
 public class BiobuzzAutoPrototype extends OpMode {
     private Follower follower;
-    private PoseFactory pf = PoseFactory.degrees();
+    private static final PoseFactory PF = PoseFactory.degrees();
     private IBiobuzzAuto biobuzzAuto;
     private Pose startPose;
 
@@ -30,6 +30,15 @@ public class BiobuzzAutoPrototype extends OpMode {
     // DOWNSIDE_BLUE = pf.of(82.75, 9, 90)
     // UPSIDE_RED = pf.of(58.75, 9, 90)
     // DOWNSIDE_RED = pf.of(58.75, 132, -90)
+
+    static {
+        OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "blue.shoot.start_pos"), PF.of(82.75, 132, -90));
+        OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "blue.start_pos"), PF.of(82.75, 9, 90));
+        OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "red.shoot.start_pos"), PF.of(58, 9, 90));
+        OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "red.start_pos"), PF.of(58, 132, -90));
+        OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "blue.park_pos"), PF.of(132, 24, 180));
+        OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "red.park_pos"), PF.of(10, 118, 0));
+    }
 
     private Pose getStartPose() {
         return OpModeStorage.getProp(
@@ -43,8 +52,14 @@ public class BiobuzzAutoPrototype extends OpMode {
         return OpModeStorage.getProp(
                 OpModeStorage.keyOf(BiobuzzAutoPrototype.class,
                         (biobuzzAuto.isBlue() ? "blue." : "red.") +
-                                (biobuzzAuto.canShoot() ? "shoot." : "") +
-                                (biobuzzAuto.isOffset() ? "offset." : "") + "shoot_pos"), Pose.zero());
+                                (biobuzzAuto.canShoot() ? "shoot." : "") + "shoot_pos"), Pose.zero());
+    }
+
+    private Pose getParkPose() {
+        return OpModeStorage.getProp(
+                OpModeStorage.keyOf(BiobuzzAutoPrototype.class, (biobuzzAuto.isBlue() ? "blue." : "red.") + "park_pos"),
+                Pose.zero()
+        );
     }
 
     private Path gotoPos(Pose pos) {
@@ -58,6 +73,8 @@ public class BiobuzzAutoPrototype extends OpMode {
     private Path gotoStartPos() {
         return gotoPos(getStartPose());
     }
+
+    private Path gotoParkPos() {return gotoPos(getParkPose());}
 
     private Command shootPreload() {
         return Groups.sequential(
@@ -81,6 +98,7 @@ public class BiobuzzAutoPrototype extends OpMode {
         if (biobuzzAuto.canShoot()) {
             schedule(shootPreload());
         }
+        schedule(follow(follower,gotoParkPos()));
     }
 
     @Override

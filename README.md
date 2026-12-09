@@ -448,7 +448,7 @@ voltage was not updated on driver station if OpMode did not send any telemetry.
 * Fixes a bug where passing an integer number such as 123 to the Telemetry.addData block that takes a number shows up as 123.0 in the telemetry.
 * Fixes OnBotJava autocomplete issues:
   * Autocomplete would incorrectly provide values for the current class when autocompleting a local variable
-  * `hardwareMap` autocomplete would incorrectly include lambda class entries
+  * `map` autocomplete would incorrectly include lambda class entries
 * Fixes OnBotJava not automatically importing classes.
 * Fixes OnBotJava tabs failing to close when their file is deleted.
 * Fixes a project view refresh not happening when a file is renamed in OnBotJava.

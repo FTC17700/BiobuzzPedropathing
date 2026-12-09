@@ -25,10 +25,10 @@ public class Tuning {
     }
 
     @Tuner
-    public static Procedure foresightTuner() {return new ForesightTuner(h -> new PinpointLocalizer(h, Constants.localizerConfig), h -> new Mecanum(h, Constants.drivetrainConfig));}
+    public static Procedure foresightTuner() {return new ForesightTuner(h -> new PinpointLocalizer(h, Constants.biobuzzLocalizerConfig), h -> new Mecanum(h, Constants.biobuzzConfig));}
 
     @Tuner
     public static Procedure tests() {
-        return new Tests(h -> new Mecanum(h, Constants.drivetrainConfig), h -> new PinpointLocalizer(h, Constants.localizerConfig), () -> new Foresight(Constants.foresightConfig));
+        return new Tests(h -> new Mecanum(h, Constants.biobuzzConfig), h -> new PinpointLocalizer(h, Constants.biobuzzLocalizerConfig), () -> new Foresight(Constants.biobuzzForesightConfig));
     }
 }

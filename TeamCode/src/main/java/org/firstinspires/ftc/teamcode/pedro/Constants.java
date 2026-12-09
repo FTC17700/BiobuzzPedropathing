@@ -47,6 +47,17 @@ public class Constants {
         c.backRightDirection.set(DcMotorSimple.Direction.REVERSE);
     });
 
+    public static MecanumConfig biobuzzConfig = new MecanumConfig(c -> {
+        c.frontLeftName.set("leftFront");
+        c.frontRightName.set("rightFront");
+        c.backLeftName.set("leftBack");
+        c.backRightName.set("rightBack");
+        c.frontLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.frontRightDirection.set(DcMotorSimple.Direction.FORWARD);
+        c.backLeftDirection.set(DcMotorSimple.Direction.REVERSE);
+        c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
+    });
+
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_SWINGARM_POD);
@@ -54,6 +65,17 @@ public class Constants {
         c.yPodOffset.set(0.8887544016199789);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.globalDistanceUnit.set(DistanceUnit.INCH);
+        c.offsetUnits.set(DistanceUnit.INCH);
+    });
+
+    public static PinpointConfig biobuzzLocalizerConfig = new PinpointConfig(c -> {
+        c.name.set("pinpoint");
+        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+        c.xPodOffset.set(3.949932789239358);
+        c.yPodOffset.set(9.88404461717981);
+        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
@@ -81,6 +103,32 @@ public class Constants {
                 c.maxAchievableStrafeVelocity.set(47.64969889352764);
                 c.naturalForwardDeceleration.set(39.63948597134551);
                 c.naturalStrafeDeceleration.set(61.00210395340645);
+            }
+    );
+
+    public static ForesightConfig biobuzzForesightConfig = new ForesightConfig(
+            c -> {
+                Controller primaryTranslationalForward = Controller.proportional(0.39843723261661534);
+                Controller secondaryTranslationalForward = Controller.proportional(0.1472119110129056);
+                Controller primaryTranslationalLateral = Controller.proportional(0.5987398229034301);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.22121836594009858);
+
+                c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
+                c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
+
+                c.coast.set(Controller.proportionalFeedforward(0.019186053812597123));
+                c.brake.set(Controller.proportionalFeedforward(0.016308145740707554));
+
+                c.headingFeedback.set(Controller.proportional(5.161155571562648));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.03788867861286984, 0.008039141202469229));
+
+                c.linearBrakeCoefficients.set(Matrix.diag(0.12540860287278538, 0.06695490379887012));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(-4.152245011353085E-4, 0.0011918417888105385));
+
+                c.maxAchievableForwardVelocity.set(56.765255376874016);
+                c.maxAchievableStrafeVelocity.set(44.30416889475184);
+                c.naturalForwardDeceleration.set(32.49249612627947);
+                c.naturalStrafeDeceleration.set(69.58435279391568);
             }
     );
 }

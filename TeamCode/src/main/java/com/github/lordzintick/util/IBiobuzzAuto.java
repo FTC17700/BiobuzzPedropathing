@@ -11,4 +11,5 @@ public interface IBiobuzzAuto {
 
     Command shootPollen();
     Command shootNectar();
+    void update();
 }
