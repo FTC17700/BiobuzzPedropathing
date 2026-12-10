@@ -1,19 +1,18 @@
 package com.github.lordzintick.api.lua.wrapper;
 
+
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
-public class LuaTelemetry {
-    private final Telemetry telemetry;
-
-    public LuaTelemetry(Telemetry telemetry) {
-        this.telemetry = telemetry;
+public class LuaTelemetry extends LuaWrapper<Telemetry> {
+    public LuaTelemetry(Telemetry object) {
+        super(object);
     }
 
     public void addData(String caption, String data) {
-        telemetry.addData(caption, data);
+        object.addData(caption, data);
     }
 
     public void update() {
-        telemetry.update();
+        object.update();
     }
 }

@@ -1,9 +1,11 @@
 {
-  "$schema": "https://raw.githubusercontent.com/EmmyLuaLs/emmylua-analyzer-rust/refs/heads/main/crates/emmylua_code_analysis/resources/schema.json",
+  "$schema": "https://githubusercontent.com",
   "runtime": {
     "version": "Lua5.2"
   },
-  "diagnostics": {
-    "globals": ["hardware", "input", "loader"]
+  "workspace": {
+    "library": [
+      ".emmylua"
+    ]
   }
 }

@@ -2,12 +2,17 @@ package com.github.lordzintick.api;
 
 import com.github.lordzintick.api.lua.HardwareAPI;
 import com.github.lordzintick.api.lua.InputAPI;
-import com.github.lordzintick.api.lua.LuaScriptLoaderAPI;
+import com.github.lordzintick.api.lua.SoftwareAPI;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeRegistrar;
 
+import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
+import org.luaj.vm2.Globals;
+import org.luaj.vm2.LuaString;
+import org.luaj.vm2.lib.jse.CoerceJavaToLua;
+import org.luaj.vm2.lib.jse.JsePlatform;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -31,7 +36,21 @@ public class LuaScriptRegistrar {
 
             opModeScripts.forEach(path -> {
                 LuaScriptOpMode opMode = new LuaScriptOpMode(luaManager, "scripts/" + path);
-                manager.register(path.substring(path.lastIndexOf("/") + 1), opMode);
+                LuaString name = opMode.getFromMethod("meta_name", LuaString.valueOf(path.substring(path.lastIndexOf("/") + 1)));
+                LuaString desc = opMode.getFromMethod("meta_description", LuaString.EMPTYSTRING);
+                LuaString flavor = opMode.getFromMethod("meta_type", LuaString.valueOf("TELEOP"));
+                LuaString group = opMode.getFromMethod("meta_group", LuaString.valueOf("lua-scripts"));
+                LuaString transition = opMode.getFromMethod("meta_transition", null);
+
+
+                manager.register(new OpModeMeta.Builder()
+                                .setName("Lua Script - " + name.tojstring())
+                                .setDescription(desc.tojstring())
+                                .setFlavor(OpModeMeta.Flavor.valueOf(flavor.tojstring()))
+                                .setGroup(group.tojstring())
+                                .setSource(OpModeMeta.Source.ANDROID_STUDIO)
+                                .setTransitionTarget(transition.tojstring())
+                        .build(), opMode);
             });
         } catch (Exception e) {
             throw new RuntimeException("An error occurred when registering Lua OpModes:", e);
@@ -41,12 +60,20 @@ public class LuaScriptRegistrar {
     public static HashMap<String, Object> api(OpMode opMode) {
         HashMap<String, Object> api = new HashMap<>();
 
-        api.put("hardware", new HardwareAPI(opMode.hardwareMap, opMode.telemetry));
-        api.put("input", new InputAPI(opMode.gamepad1, opMode.gamepad2));
-        if (opMode instanceof LuaScriptOpMode) {
-            api.put("loader", new LuaScriptLoaderAPI((LuaScriptOpMode) opMode));
-        }
+        api.put("hardware", new HardwareAPI(opMode));
+        api.put("input", new InputAPI(opMode));
+        api.put("software", new SoftwareAPI(opMode));
 
         return api;
+    }
+
+    /**
+     * This should absolutely <strong>NOT</strong> be used for actually running code under any circumstances! This will cause many errors if used that way.
+     * @return A {@link Globals} instance with the entire syntax tree of the custom API.
+     */
+    public static Globals getSyntaxGlobals() {
+        Globals globals = JsePlatform.standardGlobals();
+        api(null).forEach((key, api) -> globals.set(key, CoerceJavaToLua.coerce(api)));
+        return globals;
     }
 }

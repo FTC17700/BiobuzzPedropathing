@@ -113,3 +113,24 @@ android {
 repositories {
 }
 
+tasks.withType(Test).configureEach {
+    failOnNoDiscoveredTests = false
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs << "-parameters"
+}
+
+tasks.register('generateEmmyLuaStubs', JavaExec) {
+    group = 'ftc'
+    description = 'Generates EmmyLua2 global definitions from LuaJ runtime'
+
+    dependsOn 'compileDebugUnitTestJavaWithJavac'
+
+    def unitTestTask = tasks.named('testDebugUnitTest', Test)
+    classpath = files(unitTestTask.map { it.classpath })
+
+    mainClass = 'com.github.lordzintick.lua.EmmyLuaStubGenerator'
+    args "${rootProject.projectDir}/.emmylua/luaj_globals.lua"
+}
+

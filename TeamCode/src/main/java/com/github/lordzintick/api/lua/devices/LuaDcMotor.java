@@ -2,8 +2,8 @@ package com.github.lordzintick.api.lua.devices;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 
-public class LuaMotor extends LuaDevice<DcMotor> {
-    public LuaMotor(DcMotor device) {
+public class LuaDcMotor extends LuaDevice<DcMotor> {
+    public LuaDcMotor(DcMotor device) {
         super(device);
     }
 

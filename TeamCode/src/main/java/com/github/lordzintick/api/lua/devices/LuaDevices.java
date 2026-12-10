@@ -10,7 +10,7 @@ import java.util.function.Function;
 public final class LuaDevices {
     private static final HashMap<Class<? extends HardwareDevice>, Function<? extends HardwareDevice, ? extends LuaDevice<? extends HardwareDevice>>> MAP = new HashMap<>();
 
-    public static final Function<DcMotor, LuaMotor> DCMOTOR = register(DcMotor.class, LuaMotor::new);
+    public static final Function<DcMotor, LuaDcMotor> DCMOTOR = register(DcMotor.class, LuaDcMotor::new);
 
     private static <D extends HardwareDevice, LD extends LuaDevice<D>> Function<D, LD> register(Class<D> type, Function<D, LD> factory) {
         MAP.put(type, factory);
