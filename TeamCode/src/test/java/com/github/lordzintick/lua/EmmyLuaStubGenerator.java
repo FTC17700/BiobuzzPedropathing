@@ -1,7 +1,7 @@
 package com.github.lordzintick.lua;
 
-import com.github.lordzintick.api.LuaScriptRegistrar;
-import com.github.lordzintick.api.lua.ILuaObject;
+import com.github.lordzintick.scripting.LuaScriptRegistrar;
+import com.github.lordzintick.scripting.lua.ILuaObject;
 
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaTable;
