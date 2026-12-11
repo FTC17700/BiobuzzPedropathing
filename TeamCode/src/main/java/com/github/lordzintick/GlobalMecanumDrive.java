@@ -15,7 +15,7 @@ public class GlobalMecanumDrive extends OpMode {
 
     @Override
     public void init() {
-        follower = Constants.createFollower(hardwareMap);
+        follower = Constants.createBiobuzzFollower(hardwareMap);
 
         follower.setPose(Pose.zero());
     }

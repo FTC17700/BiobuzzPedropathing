@@ -1,13 +1,17 @@
 package com.github.lordzintick.scripting;
 
+import com.github.lordzintick.scripting.lua.ILuaAPI;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import org.luaj.vm2.Globals;
 import org.luaj.vm2.LuaNumber;
 import org.luaj.vm2.LuaValue;
 
+import java.util.Map;
+
 public class LuaScriptOpMode extends OpMode {
     private Globals script;
+    private Map<String, Object> api;
     private ElapsedTime dt;
     private ElapsedTime time;
 
@@ -48,7 +52,10 @@ public class LuaScriptOpMode extends OpMode {
         }
     }
 
-    private void checkScriptInit() {if (script == null) script = luaManager.getScriptGlobals(scriptPath, LuaScriptRegistrar.api(this));}
+    private void checkScriptInit() {
+        if (api == null) api = LuaScriptRegistrar.api(this);
+        if (script == null) script = luaManager.getScriptGlobals(scriptPath, api);
+    }
 
     public double getDt() {
         double dt = this.dt.seconds();
@@ -64,6 +71,11 @@ public class LuaScriptOpMode extends OpMode {
         this.time = new ElapsedTime();
 
         checkScriptInit();
+        api.forEach((name, obj) -> {
+            if (obj instanceof ILuaAPI) {
+                ((ILuaAPI) obj).init();
+            }
+        });
         tryCall("init");
     }
 
@@ -79,6 +91,11 @@ public class LuaScriptOpMode extends OpMode {
         time.reset();
 
         checkScriptInit();
+        api.forEach((name, obj) -> {
+            if (obj instanceof ILuaAPI) {
+                ((ILuaAPI) obj).start();
+            }
+        });
         tryCall("start");
     }
 
@@ -91,6 +108,11 @@ public class LuaScriptOpMode extends OpMode {
     @Override
     public void stop() {
         checkScriptInit();
+        api.forEach((name, obj) -> {
+            if (obj instanceof ILuaAPI) {
+                ((ILuaAPI) obj).stop();
+            }
+        });
         tryCall("stop");
     }
 }

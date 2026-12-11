@@ -26,7 +26,15 @@ public class Constants {
     }
     public static ForesightConfig getForesightConfig(String key) {return FORESIGHT_CONFIGS.get(key);}
 
-    public static Follower createFollower(HardwareMap h) {
+    public static Follower createBiobuzzFollower(HardwareMap h) {
+        return new Follower(
+                new PinpointLocalizer(h, biobuzzLocalizerConfig),
+                new Mecanum(h, biobuzzConfig),
+                new Foresight(biobuzzForesightConfig)
+        );
+    }
+
+    public static Follower createTestFollower(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
                 new Mecanum(h, drivetrainConfig),
