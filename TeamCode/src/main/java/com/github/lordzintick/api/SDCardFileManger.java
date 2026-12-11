@@ -35,4 +35,9 @@ public class SDCardFileManger implements IFileManager {
     public String[] list(String path) throws Exception {
         return getFileHandle(path).list();
     }
+
+    @Override
+    public boolean exists(String path) {
+        return getFileHandle(path).exists();
+    }
 }

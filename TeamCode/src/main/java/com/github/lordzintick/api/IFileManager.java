@@ -10,4 +10,5 @@ public interface IFileManager {
     String readFile(File file);
     InputStream open(String path) throws Exception;
     String[] list(String path) throws Exception;
+    boolean exists(String path);
 }

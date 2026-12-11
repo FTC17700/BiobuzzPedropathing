@@ -3,6 +3,7 @@ package com.github.lordzintick.api;
 import com.github.lordzintick.api.lua.HardwareAPI;
 import com.github.lordzintick.api.lua.InputAPI;
 import com.github.lordzintick.api.lua.SoftwareAPI;
+import com.github.lordzintick.api.lua.UtilAPI;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeRegistrar;
@@ -25,7 +26,7 @@ public class LuaScriptRegistrar {
 
     @OpModeRegistrar
     public static void registrar(OpModeManager manager) {
-        IFileManager fileManager = new AssetsFileManager(AppUtil.getDefContext());
+        IFileManager fileManager = new DelegateFileManager(new SDCardFileManger(), new AssetsFileManager(AppUtil.getDefContext()));
         LuaManager luaManager = new LuaManager(fileManager);
 
         try {
@@ -57,19 +58,20 @@ public class LuaScriptRegistrar {
         }
     }
 
-    public static HashMap<String, Object> api(OpMode opMode) {
+    public static HashMap<String, Object> api(LuaScriptOpMode opMode) {
         HashMap<String, Object> api = new HashMap<>();
 
         api.put("hardware", new HardwareAPI(opMode));
         api.put("input", new InputAPI(opMode));
         api.put("software", new SoftwareAPI(opMode));
+        api.put("util", new UtilAPI(opMode));
 
         return api;
     }
 
     /**
      * This should absolutely <strong>NOT</strong> be used for actually running code under any circumstances! This will cause many errors if used that way.
-     * @return A {@link Globals} instance with the entire syntax tree of the custom API.
+     * @return A {@link Globals} instance with the entire syntax tree of the custom API, but with all values set to <code>null</code>.
      */
     public static Globals getSyntaxGlobals() {
         Globals globals = JsePlatform.standardGlobals();
