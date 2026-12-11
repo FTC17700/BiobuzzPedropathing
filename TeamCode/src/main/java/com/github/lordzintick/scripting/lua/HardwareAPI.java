@@ -32,7 +32,7 @@ public class HardwareAPI implements ILuaAPI {
         this.opMode = opMode;
         this.map = new HashMap<>();
 
-        if (opMode != null) {
+        if (opMode != null && opMode.hardwareMap != null && opMode.telemetry != null) {
             opMode.hardwareMap.allDeviceMappings.forEach(hardwareDevices -> {
                 HashMap<String, LuaDevice<?>> subMap = new HashMap<>();
                 AtomicReference<Class<LuaDevice<?>>> type = new AtomicReference<>();
@@ -40,7 +40,7 @@ public class HardwareAPI implements ILuaAPI {
                         type.set((Class<LuaDevice<?>>) LuaDevices.get(e.getValue()).getClass());
                         subMap.put(e.getKey(), LuaDevices.get(e.getValue()));
                 });
-                this.map.put(hardwareDevices.getDeviceTypeClass().getSimpleName().toLowerCase(Locale.ROOT),
+                this.map.put(type.get().getSimpleName().toLowerCase(Locale.ROOT),
                         new LuaDeviceMapping<>(subMap, type.get()));
             });
 
@@ -51,7 +51,11 @@ public class HardwareAPI implements ILuaAPI {
     }
 
     public <T extends LuaDevice<?>> LuaDeviceMapping<T> getDeviceMap(String type) {
-        return (LuaDeviceMapping<T>) map.get(type);
+        String formattedType = type.toLowerCase(Locale.ROOT);
+
+        if (!map.containsKey(formattedType))
+            throw new IllegalArgumentException("No hardware map found for '" + formattedType + "'");
+        return (LuaDeviceMapping<T>) map.get(formattedType);
     }
 
     public LuaMecanumDrivetrain createMecanumDrivetrain(MecanumDrivetrainConfig config) {

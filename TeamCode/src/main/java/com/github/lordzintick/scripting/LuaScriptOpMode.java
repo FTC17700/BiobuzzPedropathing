@@ -23,7 +23,10 @@ public class LuaScriptOpMode extends OpMode {
 
     public Globals getScript() {return script;}
 
-    public LuaValue getValue(String name) {return script.get(name);}
+    public LuaValue getValue(String name) {
+        checkScriptInit();
+        return script.get(name);
+    }
 
     public <T extends LuaValue> T getFromMethod(String methodName, T fallback) {
         LuaValue method = getValue(methodName);

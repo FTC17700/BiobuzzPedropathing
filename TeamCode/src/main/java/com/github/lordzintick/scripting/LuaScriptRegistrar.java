@@ -7,7 +7,7 @@ import com.github.lordzintick.scripting.lua.SoftwareAPI;
 import com.github.lordzintick.scripting.lua.UtilAPI;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeManager;
 import com.qualcomm.robotcore.eventloop.opmode.OpModeRegistrar;
-
+import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.internal.opmode.OpModeMeta;
 import org.firstinspires.ftc.robotcore.internal.system.AppUtil;
 import org.luaj.vm2.Globals;
@@ -35,6 +35,8 @@ public class LuaScriptRegistrar {
                     .filter(path -> path.endsWith(".opmode.lua"))
                     .collect(Collectors.toList());
 
+            RobotLog.w("Script folder contents: ");
+
             opModeScripts.forEach(path -> {
                 LuaScriptOpMode opMode = new LuaScriptOpMode(luaManager, fileManager, "scripts/" + path);
                 LuaString name = opMode.getFromMethod("meta_name", LuaString.valueOf(path.substring(path.lastIndexOf("/") + 1)));
@@ -50,7 +52,7 @@ public class LuaScriptRegistrar {
                                 .setFlavor(OpModeMeta.Flavor.valueOf(flavor.tojstring()))
                                 .setGroup(group.tojstring())
                                 .setSource(OpModeMeta.Source.ANDROID_STUDIO)
-                                .setTransitionTarget(transition.tojstring())
+                                .setTransitionTarget(transition == null ? null : transition.tojstring())
                         .build(), opMode);
             });
         } catch (Exception e) {
