@@ -41,7 +41,7 @@ public class EmmyLuaStubGenerator {
     ));
 
     private static final Set<String> EXCLUDED_METHODS = new HashSet<>(Arrays.asList(
-            "object"
+            "object", "construct"
     ));
 
     private static final Set<String> LUA_KEYWORDS = new HashSet<>(Arrays.asList(

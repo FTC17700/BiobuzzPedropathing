@@ -12,10 +12,12 @@ public class LuaScriptOpMode extends OpMode {
     private ElapsedTime time;
 
     public final LuaManager luaManager;
+    public final IFileManager fileManager;
     public final String scriptPath;
 
-    public LuaScriptOpMode(LuaManager luaManager, String scriptPath) {
+    public LuaScriptOpMode(LuaManager luaManager, IFileManager fileManager, String scriptPath) {
         this.luaManager = luaManager;
+        this.fileManager = fileManager;
         this.scriptPath = scriptPath;
     }
 

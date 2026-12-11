@@ -1,16 +1,20 @@
 package com.github.lordzintick.api.lua;
 
+import com.github.lordzintick.api.CachedHolder;
 import com.github.lordzintick.api.config.hardware.MecanumDrivetrainConfig;
+import com.github.lordzintick.api.config.hardware.PinpointLocalizerConfig;
 import com.github.lordzintick.api.lua.devices.LuaDevice;
 import com.github.lordzintick.api.lua.devices.LuaDeviceMapping;
 import com.github.lordzintick.api.lua.devices.LuaDevices;
+import com.github.lordzintick.api.lua.pedro.LuaFollower;
 import com.github.lordzintick.api.lua.wrapper.LuaMecanumDrivetrain;
 import com.github.lordzintick.api.lua.wrapper.LuaTelemetry;
+import com.pedropathing.algorithm.Foresight;
+import com.pedropathing.follower.Follower;
 import com.pedropathing.revhub.drivetrains.Mecanum;
+import com.pedropathing.revhub.localizers.PinpointLocalizer;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.hardware.HardwareMap;
-
-import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 import java.util.HashMap;
 import java.util.Locale;
@@ -18,10 +22,14 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class HardwareAPI implements ILuaAPI {
+    private final CachedHolder<Follower> follower = new CachedHolder<>();
+
+    private final OpMode opMode;
     private final Map<String, LuaDeviceMapping<? extends LuaDevice<?>>> map;
     public final LuaTelemetry telemetry;
 
     public HardwareAPI(OpMode opMode) {
+        this.opMode = opMode;
         this.map = new HashMap<>();
 
         if (opMode != null) {
@@ -47,6 +55,18 @@ public class HardwareAPI implements ILuaAPI {
     }
 
     public LuaMecanumDrivetrain createMecanumDrivetrain(MecanumDrivetrainConfig config) {
-        return new LuaMecanumDrivetrain(new Mecanum())
+        return new LuaMecanumDrivetrain(new Mecanum(opMode.hardwareMap, config.construct()));
+    }
+
+    public LuaFollower getOrCreateFollower(
+            MecanumDrivetrainConfig drivetrainConfig,
+            PinpointLocalizerConfig localizerConfig,
+            String foresightConfigName
+    ) {
+        return new LuaFollower(follower.getOrCompute(() -> new Follower(
+                new PinpointLocalizer(opMode.hardwareMap, localizerConfig.construct()),
+                new Mecanum(opMode.hardwareMap, drivetrainConfig.construct()),
+                new Foresight(Constants.getForesightConfig(foresightConfigName))
+        )));
     }
 }

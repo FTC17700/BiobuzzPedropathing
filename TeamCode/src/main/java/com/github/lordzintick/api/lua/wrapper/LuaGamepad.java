@@ -1,10 +1,15 @@
 package com.github.lordzintick.api.lua.wrapper;
 
+import com.pedropathing.drivetrain.DrivePowers;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
 public class LuaGamepad extends LuaWrapper<Gamepad> {
     public LuaGamepad(Gamepad object) {
         super(object);
+    }
+
+    public DrivePowers getDefaultDrivePowers() {
+        return new DrivePowers(-leftStickY(), -leftStickX(), -rightStickX());
     }
 
     public boolean a() {return object.a;}

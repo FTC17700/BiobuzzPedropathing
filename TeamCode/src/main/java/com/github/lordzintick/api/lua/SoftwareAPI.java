@@ -2,16 +2,23 @@ package com.github.lordzintick.api.lua;
 
 import com.github.lordzintick.api.LuaScriptOpMode;
 import com.github.lordzintick.api.LuaScriptRegistrar;
+import com.github.lordzintick.api.lua.pedro.LuaPose;
 import com.github.lordzintick.util.OpModeStorage;
+import com.pedropathing.api.PoseFactory;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
 import org.luaj.vm2.LuaValue;
 
 public class SoftwareAPI implements ILuaAPI {
     private final OpMode opMode;
+    private final PoseFactory poseFactory = PoseFactory.degrees();
 
     public SoftwareAPI(OpMode opMode) {
         this.opMode = opMode;
+    }
+
+    public LuaPose getPose(double x, double y, double headingDeg) {
+        return new LuaPose(poseFactory.of(x, y, headingDeg));
     }
 
     public LuaValue require(String path) {

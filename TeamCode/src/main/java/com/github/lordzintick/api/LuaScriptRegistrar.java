@@ -1,5 +1,6 @@
 package com.github.lordzintick.api;
 
+import com.github.lordzintick.api.config.ConfigAPI;
 import com.github.lordzintick.api.lua.HardwareAPI;
 import com.github.lordzintick.api.lua.InputAPI;
 import com.github.lordzintick.api.lua.SoftwareAPI;
@@ -36,7 +37,7 @@ public class LuaScriptRegistrar {
                     .collect(Collectors.toList());
 
             opModeScripts.forEach(path -> {
-                LuaScriptOpMode opMode = new LuaScriptOpMode(luaManager, "scripts/" + path);
+                LuaScriptOpMode opMode = new LuaScriptOpMode(luaManager, fileManager, "scripts/" + path);
                 LuaString name = opMode.getFromMethod("meta_name", LuaString.valueOf(path.substring(path.lastIndexOf("/") + 1)));
                 LuaString desc = opMode.getFromMethod("meta_description", LuaString.EMPTYSTRING);
                 LuaString flavor = opMode.getFromMethod("meta_type", LuaString.valueOf("TELEOP"));
@@ -65,6 +66,7 @@ public class LuaScriptRegistrar {
         api.put("input", new InputAPI(opMode));
         api.put("software", new SoftwareAPI(opMode));
         api.put("util", new UtilAPI(opMode));
+        api.put("config", new ConfigAPI(opMode));
 
         return api;
     }

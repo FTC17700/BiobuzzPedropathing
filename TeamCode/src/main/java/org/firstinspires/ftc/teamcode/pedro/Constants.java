@@ -16,7 +16,16 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+import java.util.HashMap;
+
 public class Constants {
+    private static final HashMap<String, ForesightConfig> FORESIGHT_CONFIGS = new HashMap<>();
+    private static ForesightConfig addForesightConfig(String key, ForesightConfig foresightConfig) {
+        FORESIGHT_CONFIGS.put(key, foresightConfig);
+        return foresightConfig;
+    }
+    public static ForesightConfig getForesightConfig(String key) {return FORESIGHT_CONFIGS.get(key);}
+
     public static Follower createFollower(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
@@ -80,7 +89,7 @@ public class Constants {
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
-    public static ForesightConfig foresightConfig = new ForesightConfig(
+    public static ForesightConfig foresightConfig = addForesightConfig("test", new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.25921668584828406);
                 Controller secondaryTranslationalForward = Controller.proportional(0.09577363902352978);
@@ -104,9 +113,9 @@ public class Constants {
                 c.naturalForwardDeceleration.set(39.63948597134551);
                 c.naturalStrafeDeceleration.set(61.00210395340645);
             }
-    );
+    ));
 
-    public static ForesightConfig biobuzzForesightConfig = new ForesightConfig(
+    public static ForesightConfig biobuzzForesightConfig = addForesightConfig("biobuzz", new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.39843723261661534);
                 Controller secondaryTranslationalForward = Controller.proportional(0.1472119110129056);
@@ -130,5 +139,5 @@ public class Constants {
                 c.naturalForwardDeceleration.set(32.49249612627947);
                 c.naturalStrafeDeceleration.set(69.58435279391568);
             }
-    );
+    ));
 }

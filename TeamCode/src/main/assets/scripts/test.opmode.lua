@@ -2,10 +2,18 @@
 local motor
 ---@type LuaServo
 local servo
+---@type LuaFollower
+local follower
 
 function init()
     motor = hardware:getDeviceMap("dcmotor"):getDcMotor("motor")
     servo = hardware:getDeviceMap("servo"):getServo("servo")
+
+    follower = hardware:getOrCreateFollower(
+        config:loadConfig("configs/biobuzz_drivetrain.json", "mecanum_drivetrain"),
+        config:loadConfig("configs/biobuzz_pinpoint.json", "pinpoint_localizer"),
+        "biobuzz"
+    )
 end
 
 function loop(dt)
