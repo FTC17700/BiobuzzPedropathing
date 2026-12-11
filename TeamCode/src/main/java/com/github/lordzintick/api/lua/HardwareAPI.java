@@ -1,9 +1,12 @@
 package com.github.lordzintick.api.lua;
 
+import com.github.lordzintick.api.config.hardware.MecanumDrivetrainConfig;
 import com.github.lordzintick.api.lua.devices.LuaDevice;
 import com.github.lordzintick.api.lua.devices.LuaDeviceMapping;
 import com.github.lordzintick.api.lua.devices.LuaDevices;
+import com.github.lordzintick.api.lua.wrapper.LuaMecanumDrivetrain;
 import com.github.lordzintick.api.lua.wrapper.LuaTelemetry;
+import com.pedropathing.revhub.drivetrains.Mecanum;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -41,5 +44,9 @@ public class HardwareAPI implements ILuaAPI {
 
     public <T extends LuaDevice<?>> LuaDeviceMapping<T> getDeviceMap(String type) {
         return (LuaDeviceMapping<T>) map.get(type);
+    }
+
+    public LuaMecanumDrivetrain createMecanumDrivetrain(MecanumDrivetrainConfig config) {
+        return new LuaMecanumDrivetrain(new Mecanum())
     }
 }
