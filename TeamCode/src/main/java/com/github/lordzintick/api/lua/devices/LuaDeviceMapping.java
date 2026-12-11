@@ -21,4 +21,9 @@ public class LuaDeviceMapping<T extends LuaDevice<?>> implements ILuaObject {
         if (type != LuaDcMotor.class) throw new UnsupportedOperationException();
         return (LuaDcMotor) getDevice(key);
     }
+
+    public LuaServo getServo(String key) {
+        if (type != LuaServo.class) throw new UnsupportedOperationException();
+        return (LuaServo) getDevice(key);
+    }
 }

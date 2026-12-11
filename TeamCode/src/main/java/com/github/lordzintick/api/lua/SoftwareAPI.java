@@ -17,7 +17,7 @@ public class SoftwareAPI implements ILuaAPI {
     public LuaValue require(String path) {
         if (opMode == null) return LuaValue.NIL;
         if (!(opMode instanceof LuaScriptOpMode)) return LuaValue.NIL;
-        return ((LuaScriptOpMode) opMode).luaManager.loadScript(path, LuaScriptRegistrar.api(opMode));
+        return ((LuaScriptOpMode) opMode).luaManager.loadScript(path, LuaScriptRegistrar.api((LuaScriptOpMode) opMode));
     }
 
     public LuaValue getProp(String prop) {

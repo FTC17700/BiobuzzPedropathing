@@ -38,4 +38,14 @@ public class AssetsFileManager implements IFileManager {
     public String[] list(String path) throws Exception {
         return context.getAssets().list(path);
     }
+
+    @Override
+    public boolean exists(String path) {
+        try (InputStream test = open(path)) {
+            test.close();
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 }
