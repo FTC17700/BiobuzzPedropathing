@@ -2,9 +2,8 @@
 local motor
 
 function init()
-    print(hardware)
-    print(hardware:getDeviceMap("dcmotor"))
-    print(hardware:getDeviceMap("dcmotor"):getDevice("leftFront"))
+    motor = hardware:getMotor("leftFront")
+    motor:setReversed(true)
 end
 
 function loop(dt)

@@ -2,7 +2,7 @@ package com.github.lordzintick.util;
 
 import com.pedropathing.ivy.Command;
 import com.pedropathing.ivy.groups.Groups;
-
+import com.qualcomm.robotcore.util.RobotLog;
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class DebugBiobuzzAuto implements IBiobuzzAuto {
@@ -32,17 +32,19 @@ public class DebugBiobuzzAuto implements IBiobuzzAuto {
     }
 
     @Override
-    public boolean isOffset() {
+    public boolean isScoringSide() {
         return isOffset;
     }
 
     @Override
     public Command shootPollen() {
+        RobotLog.i("Shot pollen!");
         return Command.build().setStart(() -> pollenFired++);
     }
 
     @Override
     public Command shootNectar() {
+        RobotLog.i("Shot nectar!");
         return Command.build().setStart(() -> nectarFired++);
     }
 

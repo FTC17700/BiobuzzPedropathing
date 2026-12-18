@@ -1,5 +1,6 @@
 package com.github.lordzintick;
 
+import com.github.lordzintick.util.DebugBiobuzzAuto;
 import com.github.lordzintick.util.IBiobuzzAuto;
 import com.github.lordzintick.util.OpModeStorage;
 import com.pedropathing.api.PoseFactory;
@@ -38,6 +39,7 @@ public class BiobuzzAutoPrototype extends OpMode {
         OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "red.start_pos"), PF.of(58, 132, -90));
         OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "blue.park_pos"), PF.of(132, 24, 180));
         OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "red.park_pos"), PF.of(10, 118, 0));
+        OpModeStorage.setProp(OpModeStorage.keyOf(BiobuzzAutoPrototype.class, "blue.shoot.shoot_pos"), PF.of(82.75, 18, 90));
     }
 
     private Pose getStartPose() {
@@ -45,7 +47,7 @@ public class BiobuzzAutoPrototype extends OpMode {
                 OpModeStorage.keyOf(BiobuzzAutoPrototype.class,
                         (biobuzzAuto.isBlue() ? "blue." : "red.") +
                                 (biobuzzAuto.canShoot() ? "shoot." : "") +
-                                (biobuzzAuto.isOffset() ? "offset." : "") + "start_pos"), Pose.zero());
+                                (biobuzzAuto.isScoringSide() ? "scoring." : "") + "start_pos"), Pose.zero());
     }
 
     private Pose getShootPose() {
@@ -89,16 +91,19 @@ public class BiobuzzAutoPrototype extends OpMode {
     @Override
     public void init() {
         Scheduler.reset();
-        follower = Constants.createFollower(hardwareMap);
+        biobuzzAuto = new DebugBiobuzzAuto(telemetry);
+
+        follower = Constants.createTestFollower(hardwareMap);
         startPose = getStartPose();
     }
 
     @Override
     public void start() {
+        schedule(follow(follower, gotoShootPos()));
         if (biobuzzAuto.canShoot()) {
             schedule(shootPreload());
         }
-        schedule(follow(follower,gotoParkPos()));
+        schedule(follow(follower, gotoParkPos()));
     }
 
     @Override

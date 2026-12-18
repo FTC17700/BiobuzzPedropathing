@@ -26,7 +26,8 @@ public class LuaScriptRegistrar {
 
     @OpModeRegistrar
     public static void registrar(OpModeManager manager) {
-        IFileManager fileManager = new DelegateFileManager(new SDCardFileManger(), new AssetsFileManager(AppUtil.getDefContext()));
+        //IFileManager fileManager = new DelegateFileManager(new SDCardFileManger(), new AssetsFileManager(AppUtil.getDefContext()));
+        IFileManager fileManager = new SDCardFileManger();
         LuaManager luaManager = new LuaManager(fileManager);
 
         try {

@@ -8,7 +8,6 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
@@ -39,7 +38,7 @@ public class AutoMovingTest extends OpMode {
 
         startPose = OpModeStorage.getProp(OpModeStorage.keyOf(getClass(), "start_pos"), poseFactory.of(0, 0, 0));
 
-        follower = Constants.createFollower(hardwareMap);
+        follower = Constants.createBiobuzzFollower(hardwareMap);
         follower.setPose(startPose);
     }
 
