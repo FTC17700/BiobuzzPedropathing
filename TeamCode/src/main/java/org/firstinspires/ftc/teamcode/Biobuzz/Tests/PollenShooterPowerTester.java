@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.Vikings.Biobuzz.Tests;
+package org.firstinspires.ftc.teamcode.Biobuzz.Tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;

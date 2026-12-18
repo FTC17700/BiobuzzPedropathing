@@ -42,10 +42,10 @@ public class ElevatorMotorTest extends LinearOpMode {
 
             // 1. Adjust power level (D-Pad Up / Down)
             if (currUp && !prevUp) {
-                targetPower = Range.clip(targetPower + 0.1, 0.0, 1.0);
+                targetPower = Range.clip(targetPower + 0.05, 0.0, 1.0);
             }
             if (currDown && !prevDown) {
-                targetPower = Range.clip(targetPower - 0.1, 0.0, 1.0);
+                targetPower = Range.clip(targetPower - 0.05, 0.0, 1.0);
             }
 
             // 2. Toggle motor ON / OFF (A button)

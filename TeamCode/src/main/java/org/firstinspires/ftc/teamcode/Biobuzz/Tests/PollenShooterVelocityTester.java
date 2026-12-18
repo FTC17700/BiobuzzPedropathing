@@ -9,7 +9,13 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
+
+import java.sql.Time;
+import java.sql.Timestamp;
+import java.util.Timer;
+import java.util.concurrent.TimeUnit;
 
 @Config
 @TeleOp(name = "Pollen Shooter Velocity Tester", group = "Tests")
@@ -39,8 +45,8 @@ public class PollenShooterVelocityTester extends LinearOpMode {
     public static double kF = 13.1;//32767.0/2500.0;//32767.0 / 2800.0;
 
     // Trigger servo positions
-    public static double POLLEN_SERVO_HOLD = 0.60;    // Holding nectar back
-    public static double POLLEN_SERVO_RELEASE = 0.36; // Releasing nectar to motor
+    public static double POLLEN_SERVO_HOLD = 0.50;    // Holding nectar back
+    public static double POLLEN_SERVO_RELEASE = 0.62; // Releasing nectar to motor
 
     // Angle servo limits, step size, and live-tunable position
     public static double ANGLE_SERVO_MIN = 0.43;
@@ -58,12 +64,17 @@ public class PollenShooterVelocityTester extends LinearOpMode {
     private boolean prevDpadDown = false;
     private boolean prevDpadLeft = false;
     private boolean prevDpadRight = false;
+    private boolean prevLeftTrigger = false;
 
     // Tracking variables to highlight telemetry changes and Dashboard updates
     private double prevTargetRPM = 0.0;
     private double prevAnglePos = 0.48;
     private double lastKP = kP, lastKI = kI, lastKD = kD, lastKF = kF;
     private String lastChangeLog = "None yet";
+
+    private ElapsedTime timer_trust = new ElapsedTime();
+    private double last_press = 0.0;
+    private boolean pressed_test = false;
 
     @Override
     public void runOpMode() {
@@ -77,7 +88,7 @@ public class PollenShooterVelocityTester extends LinearOpMode {
         led0 = hardwareMap.get(Servo.class,"led0");
 
         // Set motor direction and float behavior
-        pollenShooterMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        pollenShooterMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         pollenShooterMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         // Reset encoder, apply velocity PIDF coefficients, and enable RUN_USING_ENCODER
@@ -97,9 +108,13 @@ public class PollenShooterVelocityTester extends LinearOpMode {
         telemetry.addData("Status", "Initialized + FTC Dashboard Ready. Press Play.");
         telemetry.update();
 
+
         waitForStart();
 
+        timer_trust.reset();
+
         while (opModeIsActive()) {
+
             // Update PIDF coefficients live if edited in FTC Dashboard
             if (kP != lastKP || kI != lastKI || kD != lastKD || kF != lastKF) {
                 pollenShooterMotor.setVelocityPIDFCoefficients(kP, kI, kD, kF);
@@ -118,38 +133,35 @@ public class PollenShooterVelocityTester extends LinearOpMode {
             boolean dpadRightPressed = gamepad1.dpad_right && !prevDpadRight;
 
             // --- 1. SHOOTER ANGLE SERVO CONTROLS (Hold 'A' + D-Pad Up/Down) ---
-            if (gamepad1.a) {
-                if (dpadUpPressed) {
-                    shooterAnglePos += ANGLE_STEP;
-                } else if (dpadDownPressed) {
-                    shooterAnglePos -= ANGLE_STEP;
-                }
+            if (gamepad1.a && dpadUpPressed) {
+                shooterAnglePos += ANGLE_STEP;
+            } else if (gamepad1.a && dpadDownPressed) {
+                shooterAnglePos -= ANGLE_STEP;
             }
-            // --- 2. SHOOTER VELOCITY CONTROLS (D-Pad without 'A') ---
-            else {
-                // Adjust RPM increment with D-Pad Left/Right
-                if (dpadRightPressed) {
-                    rpmIncrement += INCREMENT_STEP;
-                } else if (dpadLeftPressed) {
-                    rpmIncrement -= INCREMENT_STEP;
-                }
-                rpmIncrement = Range.clip(rpmIncrement, 25.0, 1000.0);
 
-                // Adjust target RPM with D-Pad Up/Down
-                if (dpadUpPressed) {
-                    targetRPM += rpmIncrement;
-                } else if (dpadDownPressed) {
-                    targetRPM -= rpmIncrement;
-                }
+            if (!gamepad1.a && dpadRightPressed) {
+                rpmIncrement += INCREMENT_STEP;
+            } else if (!gamepad1.a && dpadLeftPressed) {
+                rpmIncrement -= INCREMENT_STEP;
             }
+            rpmIncrement = Range.clip(rpmIncrement, 25.0, 1000.0);
+
+            // Adjust target RPM with D-Pad Up/Down
+            if (!gamepad1.a && dpadUpPressed) {
+                targetRPM += rpmIncrement;
+            } else if (!gamepad1.a && dpadDownPressed) {
+                targetRPM -= rpmIncrement;
+            }
+
+
 
             // Quick RPM preset buttons scaled for a 6000 RPM motor (B, X, Y)
             if (gamepad1.b) {
-                targetRPM = 4500.0; // 75% of 6000 RPM
+                targetRPM = 2000.0;
             } else if (gamepad1.x) {
-                targetRPM = 3000.0; // 50% of 6000 RPM
+                targetRPM = 1000.0;
             } else if (gamepad1.y) {
-                targetRPM = 0.0;    // Stop motor
+                targetRPM = 0.0;
             }
 
             // Enforce safe bounds (also protects against out-of-range Dashboard inputs)
@@ -179,10 +191,15 @@ public class PollenShooterVelocityTester extends LinearOpMode {
 
             // --- 3. POLLEN TRIGGER SERVO CONTROL ---
             String servoState;
-            if (gamepad1.right_trigger > 0.1) {
+            boolean tmp = gamepad1.left_trigger_pressed && !prevLeftTrigger;
+            telemetry.addData("Pressed", tmp);
+            if (tmp) {
                 pollenTriggerServo.setPosition(POLLEN_SERVO_RELEASE);
                 servoState = "RELEASE";
-            } else {
+                pressed_test = true;
+            } else if (last_press >= 750) {
+                last_press = 0;
+                pressed_test = false;
                 pollenTriggerServo.setPosition(POLLEN_SERVO_HOLD);
                 servoState = "HOLD";
             }
@@ -192,6 +209,7 @@ public class PollenShooterVelocityTester extends LinearOpMode {
             prevDpadDown = gamepad1.dpad_down;
             prevDpadLeft = gamepad1.dpad_left;
             prevDpadRight = gamepad1.dpad_right;
+            prevLeftTrigger = gamepad1.left_trigger_pressed;
 
             if(Math.abs(targetRPM - actualRPM) <= 50.0) {
                 led0.setPosition(LED_BLUE);
@@ -203,18 +221,24 @@ public class PollenShooterVelocityTester extends LinearOpMode {
 
             // --- 4. TELEMETRY (Driver Station & FTC Dashboard) ---
             // Pure numeric keys allow FTC Dashboard to graph these values cleanly
+            telemetry.addData("DT", timer_trust.time(TimeUnit.MILLISECONDS));
             telemetry.addData("Target RPM", targetRPM);
             telemetry.addData("Actual RPM", Math.round(actualRPM));
             telemetry.addData("RPM Error", Math.round(targetRPM - actualRPM));
             telemetry.addData("RPM Step Size", rpmIncrement);
             telemetry.addData("Angle Servo Pos", shooterAnglePos);
             telemetry.addData("Last Change", lastChangeLog);
-            telemetry.addData("Trigger Servo", "%s (%.2f)", servoState, pollenTriggerServo.getPosition());
+            telemetry.addData("Trigger Servo", "(%.2f)", pollenTriggerServo.getPosition());
             telemetry.addLine("------------------------------------------------");
             telemetry.addLine("Speed: D-Pad Up/Down | Step Size: D-Pad Left/Right");
             telemetry.addLine("Angle: Hold A + D-Pad Up/Down");
-            telemetry.addLine("Presets: B=4500 RPM, X=3000 RPM, Y=Stop | RT=Release");
+            telemetry.addLine("Presets: B=4500 RPM, X=2800 RPM, Y=Stop | RT=Release");
             telemetry.update();
+
+            if(pressed_test) {
+                last_press += timer_trust.time(TimeUnit.MILLISECONDS);
+            }
+            timer_trust.reset();
         }
     }
 }
