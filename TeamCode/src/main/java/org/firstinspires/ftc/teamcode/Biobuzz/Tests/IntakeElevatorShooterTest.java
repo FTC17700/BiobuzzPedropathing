@@ -94,6 +94,7 @@ public class IntakeElevatorShooterTest extends OpMode {
     private boolean pollenWaitingAtHigh = false;
     private boolean nectarWaitingAtHigh = false;
 
+
     @Override
     public void init() {
         elevatorMotor = hardwareMap.get(DcMotorEx.class, "elevatorMotor");
@@ -252,10 +253,15 @@ public class IntakeElevatorShooterTest extends OpMode {
             telemetry.addData("Pollen Shooter", "Out of Range");
         }
 
+        boolean nectarAtTarget = Math.abs(nectarTargetRPM - nectarRPM) <= 60.0;
+
         if (rightTriggerPressed && !nectarFireInitiated) {
             nectarFireInitiated = true;
         }
         if (nectarFireInitiated && !nectarFireStarted && Math.abs(nectarTargetRPM - nectarRPM) <= 60.0) {
+            deltaSinceNectarFireInitiated.reset();
+        }
+        if (nectarFireInitiated && !nectarFireStarted && Math.abs(nectarTargetRPM - nectarRPM) <= 60.0 && deltaSinceNectarFireInitiated.time(TimeUnit.MILLISECONDS) >= 200) {
             nectarFireStarted = true;
             nectarTriggerServo.setPosition(NECTAR_SERVO_RELEASE);
             deltaSinceNectarFireInitiated.reset();
@@ -268,10 +274,15 @@ public class IntakeElevatorShooterTest extends OpMode {
             deltaSinceNectarFireInitiated.reset();
         }
 
+        boolean pollenAtTarget = Math.abs(pollenTargetRPM - pollenRPM) <= 60.0;
+
         if (leftTriggerPressed && !pollenFireInitiated) {
             pollenFireInitiated = true;
         }
-        if (pollenFireInitiated && !pollenFireStarted && Math.abs(nectarTargetRPM - nectarRPM) <= 60.0) {
+        if (pollenFireInitiated && !pollenFireStarted && pollenAtTarget) {
+            deltaSincePollenFireInitiated.reset();
+        }
+        if (pollenFireInitiated && !pollenFireStarted && deltaSincePollenFireInitiated.time(TimeUnit.MILLISECONDS) >= 200) {
             nectarFireStarted = true;
             pollenTriggerServo.setPosition(POLLEN_SERVO_RELEASE);
             deltaSincePollenFireInitiated.reset();
@@ -297,8 +308,6 @@ public class IntakeElevatorShooterTest extends OpMode {
             pollenWaitingAtHigh = false;
             pollenShooterMotor.setVelocity(targetPollenLowTicksPerSecond);
         }
-
-        pollenShooterMotor.setVelocity(targetPollenTicksPerSecond);
 
          prevDpadUp = gamepad1.dpad_up;
          prevDpadDown = gamepad1.dpad_down;
