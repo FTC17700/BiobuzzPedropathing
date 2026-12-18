@@ -23,7 +23,7 @@ public class IntakeElevatorShooterTest extends OpMode {
     private Servo led0;
 
 
-    // Elevator Values
+    // Elevator Values y
     private double elevatorPower = 0.5;
     private boolean elevatorOn = true;
 
