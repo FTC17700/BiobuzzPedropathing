@@ -63,6 +63,8 @@ public class IntakeElevatorShooterTest extends OpMode {
 
     // Target & Increments
     public static int selectedIncrement = 0;
+    public static double nectarTargetLowRPM = 2000.0;
+    public static double pollenTargetLowRPM = 2000.0;
     public static double nectarTargetRPM = 2800.0;
     public static double pollenTargetRPM = 2500.0;
     public static double rpmIncrement = 100.0;
@@ -86,7 +88,11 @@ public class IntakeElevatorShooterTest extends OpMode {
     private double deltaUntilNectarReload = 500.0;
 
     private boolean nectarFireInitiated = false;
+    private boolean nectarFireStarted = false;
     private boolean pollenFireInitiated = false;
+    private boolean pollenFireStarted = false;
+    private boolean pollenWaitingAtHigh = false;
+    private boolean nectarWaitingAtHigh = false;
 
     @Override
     public void init() {
@@ -219,12 +225,16 @@ public class IntakeElevatorShooterTest extends OpMode {
         boolean leftTriggerPressed = gamepad1.left_trigger_pressed && !prevLeftTrigger;
         boolean rightTriggerPressed = gamepad1.right_trigger_pressed && !prevRightTrigger;
 
+
+
         elevatorMotor.setPower(elevatorPower);
 
         double targetNectarTicksPerSecond = (nectarTargetRPM * TICKS_PER_REV) / 60.0;
+        double targetNectarLowTicksPerSecond = (nectarTargetLowRPM * TICKS_PER_REV) / 60.0;
         double nectarTicksPerSecond = nectarShooterMotor.getVelocity();
 
         double targetPollenTicksPerSecond = (pollenTargetRPM * TICKS_PER_REV) / 60.0;
+        double targetPollenLowTicksPerSecond = (pollenTargetLowRPM * TICKS_PER_REV) / 60.0;
         double pollenTicksPerSecond = pollenShooterMotor.getVelocity();
 
         double nectarRPM = (nectarTicksPerSecond * 60.0) / TICKS_PER_REV;
@@ -244,25 +254,50 @@ public class IntakeElevatorShooterTest extends OpMode {
 
         if (rightTriggerPressed && !nectarFireInitiated) {
             nectarFireInitiated = true;
-            deltaSinceNectarFireInitiated.reset();
-            nectarTriggerServo.setPosition(NECTAR_SERVO_RELEASE);
         }
-        if (nectarFireInitiated && deltaSinceNectarFireInitiated.time(TimeUnit.MILLISECONDS) > deltaUntilNectarReload) {
+        if (nectarFireInitiated && !nectarFireStarted && Math.abs(nectarTargetRPM - nectarRPM) <= 60.0) {
+            nectarFireStarted = true;
+            nectarTriggerServo.setPosition(NECTAR_SERVO_RELEASE);
+            deltaSinceNectarFireInitiated.reset();
+        }
+        if (nectarFireStarted && deltaSinceNectarFireInitiated.time(TimeUnit.MILLISECONDS) > deltaUntilNectarReload) {
             nectarTriggerServo.setPosition(NECTAR_SERVO_HOLD);
+            nectarFireStarted = false;
             nectarFireInitiated = false;
+            nectarWaitingAtHigh = true;
+            deltaSinceNectarFireInitiated.reset();
         }
 
         if (leftTriggerPressed && !pollenFireInitiated) {
             pollenFireInitiated = true;
-            deltaSincePollenFireInitiated.reset();
+        }
+        if (pollenFireInitiated && !pollenFireStarted && Math.abs(nectarTargetRPM - nectarRPM) <= 60.0) {
+            nectarFireStarted = true;
             pollenTriggerServo.setPosition(POLLEN_SERVO_RELEASE);
+            deltaSincePollenFireInitiated.reset();
         }
         if (pollenFireInitiated && deltaSincePollenFireInitiated.time(TimeUnit.MILLISECONDS) > deltaUntilPollenReload) {
             pollenTriggerServo.setPosition(POLLEN_SERVO_HOLD);
+            pollenFireStarted = false;
+            pollenWaitingAtHigh = true;
             pollenFireInitiated = false;
+            deltaSincePollenFireInitiated.reset();
         }
 
-        nectarShooterMotor.setVelocity(targetNectarTicksPerSecond);
+        if (nectarFireInitiated || (nectarWaitingAtHigh && !(deltaSinceNectarFireInitiated.time(TimeUnit.MILLISECONDS) >= 5000))) {
+            nectarShooterMotor.setVelocity(targetNectarTicksPerSecond);
+        } else {
+            nectarWaitingAtHigh = false;
+            nectarShooterMotor.setVelocity(targetNectarLowTicksPerSecond);
+        }
+
+        if (pollenFireInitiated || (pollenWaitingAtHigh && !(deltaSincePollenFireInitiated.time(TimeUnit.MILLISECONDS) >= 5000))) {
+            pollenShooterMotor.setVelocity(targetPollenTicksPerSecond);
+        } else {
+            pollenWaitingAtHigh = false;
+            pollenShooterMotor.setVelocity(targetPollenLowTicksPerSecond);
+        }
+
         pollenShooterMotor.setVelocity(targetPollenTicksPerSecond);
 
          prevDpadUp = gamepad1.dpad_up;
