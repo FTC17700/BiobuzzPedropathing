@@ -258,10 +258,10 @@ public class IntakeElevatorShooterTest extends OpMode {
         if (rightTriggerPressed && !nectarFireInitiated) {
             nectarFireInitiated = true;
         }
-        if (nectarFireInitiated && !nectarFireStarted && Math.abs(nectarTargetRPM - nectarRPM) <= 60.0) {
+        if (nectarFireInitiated && !nectarFireStarted && nectarAtTarget) {
             deltaSinceNectarFireInitiated.reset();
         }
-        if (nectarFireInitiated && !nectarFireStarted && Math.abs(nectarTargetRPM - nectarRPM) <= 60.0 && deltaSinceNectarFireInitiated.time(TimeUnit.MILLISECONDS) >= 200) {
+        if (nectarFireInitiated && !nectarFireStarted && nectarAtTarget && deltaSinceNectarFireInitiated.time(TimeUnit.MILLISECONDS) >= 200) {
             nectarFireStarted = true;
             nectarTriggerServo.setPosition(NECTAR_SERVO_RELEASE);
             deltaSinceNectarFireInitiated.reset();

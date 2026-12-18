@@ -176,7 +176,7 @@ public class NectarShooterVelocityTester extends LinearOpMode {
             // Read actual velocity back from the encoder and convert to RPM
             double actualTicksPerSec = nectarShooterMotor.getVelocity();
             double actualRPM = (actualTicksPerSec * 60.0) / TICKS_PER_REV;
-            rightTriggerPressed
+
             // --- 3. NECTAR TRIGGER SERVO CONTROL ---
             String servoState;
             if (gamepad1.right_trigger > 0.1) {
