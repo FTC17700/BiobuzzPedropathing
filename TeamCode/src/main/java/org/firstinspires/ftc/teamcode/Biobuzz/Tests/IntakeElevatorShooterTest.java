@@ -8,7 +8,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
+
+import java.util.concurrent.TimeUnit;
 
 @TeleOp(name = "Elevator Intake Shooter Motor Test", group = "Tests")
 public class IntakeElevatorShooterTest extends OpMode {
@@ -50,8 +53,8 @@ public class IntakeElevatorShooterTest extends OpMode {
     public static double NECTAR_SERVO_HOLD = 0.60;
     public static double NECTAR_SERVO_RELEASE = 0.36;
 
-    public static double POLLEN_SERVO_HOLD = 0.50;
-    public static double POLLEN_SERVO_RELEASE = 0.62;
+    public static double POLLEN_SERVO_HOLD = 0.57;
+    public static double POLLEN_SERVO_RELEASE = 0.70;
 
     public static double ANGLE_SERVO_MIN = 0.43;
     public static double ANGLE_SERVO_MAX = 0.54;
@@ -71,8 +74,19 @@ public class IntakeElevatorShooterTest extends OpMode {
     private boolean prevDpadLeft = false;
     private boolean prevDpadRight = false;
     private boolean prevLeftTrigger = false;
+    private boolean prevRightTrigger = false;
     private boolean prevLeftBumper = false;
     private boolean prevRightBumper = false;
+
+    // Timers Milliseconds
+    private ElapsedTime deltaSincePollenFireInitiated = new ElapsedTime();
+    private ElapsedTime deltaSinceNectarFireInitiated = new ElapsedTime();
+
+    private double deltaUntilPollenReload = 500.0;
+    private double deltaUntilNectarReload = 500.0;
+
+    private boolean nectarFireInitiated = false;
+    private boolean pollenFireInitiated = false;
 
     @Override
     public void init() {
@@ -108,6 +122,9 @@ public class IntakeElevatorShooterTest extends OpMode {
         shooterAngleServo.setPosition(shooterAnglePos);
 
         led0.setPosition(LED_OFF);
+
+        deltaSinceNectarFireInitiated.startTime();
+        deltaSincePollenFireInitiated.startTime();
     }
 
     @Override
@@ -149,6 +166,7 @@ public class IntakeElevatorShooterTest extends OpMode {
                 if (dpadDownPressed) {
                     pollenTargetRPM = Range.clip(pollenTargetRPM - rpmIncrement, 0.0, MAX_RPM);
                 }
+                telemetry.addData("Pollen Target RPM", pollenTargetRPM);
                 break;
             case 1:
                 telemetry.addData("Selected", "Nectar Shooter Motor");
@@ -158,6 +176,7 @@ public class IntakeElevatorShooterTest extends OpMode {
                 if (dpadDownPressed) {
                     nectarTargetRPM = Range.clip(nectarTargetRPM - rpmIncrement, 0.0, MAX_RPM);
                 }
+                telemetry.addData("Nectar Target RPM", nectarTargetRPM);
                 break;
             case 2:
                 telemetry.addData("Selected", "Shooter Angle Servo");
@@ -167,6 +186,7 @@ public class IntakeElevatorShooterTest extends OpMode {
                 if (dpadDownPressed) {
                     shooterAnglePos = Range.clip(shooterAnglePos - ANGLE_STEP, ANGLE_SERVO_MIN, ANGLE_SERVO_MAX);
                 }
+                telemetry.addData("Shooter Angle Position", shooterAnglePos);
                 break;
             case 3:
                 telemetry.addData("Selected", "Elevator Motor");
@@ -176,15 +196,16 @@ public class IntakeElevatorShooterTest extends OpMode {
                 if (dpadDownPressed) {
                     elevatorPower = Range.clip(elevatorPower - ANGLE_STEP, 0.0, 1.0);
                 }
+                telemetry.addData("Elevator Power", elevatorPower);
                 break;
         }
-        boolean prevDpadUp = gamepad1.dpad_up;
-        boolean prevDpadDown = gamepad1.dpad_down;
-        boolean prevDpadLeft = gamepad1.dpad_left;
-        boolean prevDpadRight = gamepad1.dpad_right;
-        boolean prevLeftBumper = gamepad1.left_bumper;
-        boolean prevRightBumper = gamepad1.right_bumper;
-        boolean prevLeftTrigger = gamepad1.left_trigger_pressed;
+         prevDpadUp = gamepad1.dpad_up;
+         prevDpadDown = gamepad1.dpad_down;
+         prevDpadLeft = gamepad1.dpad_left;
+         prevDpadRight = gamepad1.dpad_right;
+         prevLeftBumper = gamepad1.left_bumper;
+         prevRightBumper = gamepad1.right_bumper;
+        prevLeftTrigger = gamepad1.left_trigger_pressed;
     }
 
     @Override
@@ -196,13 +217,63 @@ public class IntakeElevatorShooterTest extends OpMode {
         boolean leftBumperPressed = gamepad1.left_bumper && !prevLeftBumper;
         boolean rightBumperPressed = gamepad1.right_bumper && !prevRightBumper;
         boolean leftTriggerPressed = gamepad1.left_trigger_pressed && !prevLeftTrigger;
+        boolean rightTriggerPressed = gamepad1.right_trigger_pressed && !prevRightTrigger;
 
-        boolean prevDpadUp = gamepad1.dpad_up;
-        boolean prevDpadDown = gamepad1.dpad_down;
-        boolean prevDpadLeft = gamepad1.dpad_left;
-        boolean prevDpadRight = gamepad1.dpad_right;
-        boolean prevLeftBumper = gamepad1.left_bumper;
-        boolean prevRightBumper = gamepad1.right_bumper;
-        boolean prevLeftTrigger = gamepad1.left_trigger_pressed;
+        elevatorMotor.setPower(elevatorPower);
+
+        double targetNectarTicksPerSecond = (nectarTargetRPM * TICKS_PER_REV) / 60.0;
+        double nectarTicksPerSecond = nectarShooterMotor.getVelocity();
+
+        double targetPollenTicksPerSecond = (pollenTargetRPM * TICKS_PER_REV) / 60.0;
+        double pollenTicksPerSecond = pollenShooterMotor.getVelocity();
+
+        double nectarRPM = (nectarTicksPerSecond * 60.0) / TICKS_PER_REV;
+        double pollenRPM = (pollenTicksPerSecond * 60.0) / TICKS_PER_REV;
+
+        if(Math.abs(nectarTargetRPM - nectarRPM) <= 50.0) {
+            telemetry.addData("Nectar Shooter", "In Range");
+        } else {
+            telemetry.addData("Nectar Shooter", "Out of Range");
+        }
+
+        if(Math.abs(pollenTargetRPM - pollenRPM) <= 50.0) {
+            telemetry.addData("Pollen Shooter", "In Range");
+        } else {
+            telemetry.addData("Pollen Shooter", "Out of Range");
+        }
+
+        if (rightTriggerPressed && !nectarFireInitiated) {
+            nectarFireInitiated = true;
+            deltaSinceNectarFireInitiated.reset();
+            nectarTriggerServo.setPosition(NECTAR_SERVO_RELEASE);
+        }
+        if (nectarFireInitiated && deltaSinceNectarFireInitiated.time(TimeUnit.MILLISECONDS) > deltaUntilNectarReload) {
+            nectarTriggerServo.setPosition(NECTAR_SERVO_HOLD);
+            nectarFireInitiated = false;
+        }
+
+        if (leftTriggerPressed && !pollenFireInitiated) {
+            pollenFireInitiated = true;
+            deltaSincePollenFireInitiated.reset();
+            pollenTriggerServo.setPosition(POLLEN_SERVO_RELEASE);
+        }
+        if (pollenFireInitiated && deltaSincePollenFireInitiated.time(TimeUnit.MILLISECONDS) > deltaUntilPollenReload) {
+            pollenTriggerServo.setPosition(POLLEN_SERVO_HOLD);
+            pollenFireInitiated = false;
+        }
+
+        nectarShooterMotor.setVelocity(targetNectarTicksPerSecond);
+        pollenShooterMotor.setVelocity(targetPollenTicksPerSecond);
+
+         prevDpadUp = gamepad1.dpad_up;
+         prevDpadDown = gamepad1.dpad_down;
+         prevDpadLeft = gamepad1.dpad_left;
+         prevDpadRight = gamepad1.dpad_right;
+         prevLeftBumper = gamepad1.left_bumper;
+         prevRightBumper = gamepad1.right_bumper;
+         prevLeftTrigger = gamepad1.left_trigger_pressed;
+         prevRightTrigger = gamepad1.right_trigger_pressed;
+
+
     }
 }
