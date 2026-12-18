@@ -282,7 +282,7 @@ public class IntakeElevatorShooterTest extends OpMode {
         if (pollenFireInitiated && !pollenFireStarted && pollenAtTarget) {
             deltaSincePollenFireInitiated.reset();
         }
-        if (pollenFireInitiated && !pollenFireStarted && deltaSincePollenFireInitiated.time(TimeUnit.MILLISECONDS) >= 200) {
+        if (pollenFireInitiated && !pollenFireStarted && pollenAtTarget && deltaSincePollenFireInitiated.time(TimeUnit.MILLISECONDS) >= 200) {
             nectarFireStarted = true;
             pollenTriggerServo.setPosition(POLLEN_SERVO_RELEASE);
             deltaSincePollenFireInitiated.reset();
